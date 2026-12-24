@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mymensingh College Strangers Chat</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f0f2f5; color: #1c1e21; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 15px; }
+        .container { width: 100%; max-width: 450px; background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); overflow: hidden; display: flex; flex-direction: column; height: 90vh; max-height: 750px; }
+
+        /* Header */
+        .header { background: linear-gradient(135deg, #0084ff, #0056b3); color: #fff; padding: 15px; text-align: center; }
+        .header h1 { font-size: 1.15rem; margin-bottom: 4px; }
+        .header p { font-size: 0.8rem; opacity: 0.9; }
+
+        /* Screens */
+        .screen { display: none; flex: 1; flex-direction: column; padding: 20px; overflow-y: auto; }
+        .screen.active { display: flex; }
+
+        /* Welcome Screen */
+        .welcome-box { text-align: center; margin: auto 0; }
+        .welcome-box h2 { color: #0056b3; margin-bottom: 12px; font-size: 1.35rem; }
+        .rules { text-align: left; background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem; border-left: 4px solid #0084ff; }
+        .rules ul { padding-left: 18px; margin-top: 8px; }
+        .rules li { margin-bottom: 6px; }
+
+        /* Form Elements */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; outline: none; }
+        .form-group input:focus, .form-group select:focus { border-color: #0084ff; }
+
+        /* Buttons */
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-primary { background: #0084ff; color: #fff; }
+        .btn-primary:hover { background: #006ce0; }
+        .btn-danger { background: #dc3545; color: #fff; padding: 6px 10px; font-size: 0.78rem; width: auto; }
+        .btn-warning { background: #ffc107; color: #000; padding: 6px 10px; font-size: 0.78rem; width: auto; }
+        .btn-success { background: #28a745; color: #fff; padding: 6px 10px; font-size: 0.78rem; width: auto; }
+
+        /* Chat Screen */
+        #chat-screen { padding: 0; }
+        .chat-top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #e9ecef; border-bottom: 1px solid #ddd; gap: 8px; }
+        .partner-info { font-size: 0.85rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-actions { display: flex; gap: 5px; flex-shrink: 0; }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #f8f9fa; }
+        .msg { max-width: 80%; padding: 10px 14px; border-radius: 15px; font-size: 0.95rem; word-wrap: break-word; }
+        .msg.me { align-self: flex-end; background: #0084ff; color: #fff; border-bottom-right-radius: 2px; }
+        .msg.stranger { align-self: flex-start; background: #e4e6eb; color: #000; border-bottom-left-radius: 2px; }
+        .msg.system { align-self: center; background: #fff3cd; color: #856404; font-size: 0.8rem; text-align: center; border-radius: 8px; padding: 6px 12px; max-width: 95%; }
+
+        .chat-input-area { display: flex; padding: 10px; background: #fff; border-top: 1px solid #ddd; gap: 8px; }
+        .chat-input-area input { flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-radius: 20px; outline: none; font-size: 0.95rem; }
+        .chat-input-area button { background: #0084ff; color: #fff; border: none; padding: 0 18px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+
+        .error-toast { color: #dc3545; font-size: 0.8rem; text-align: center; padding: 6px; background: #ffe6e6; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Mymensingh College Strangers Chat</h1>
+        <p>Anonymous 1-on-1 chat for Mymensingh division students</p>
+    </div>
+
+    <!-- 1. Welcome Screen -->
+    <div id="welcome-screen" class="screen active">
+        <div class="welcome-box">
+            <h2>Welcome!</h2>
+            <p style="margin-bottom: 15px; font-size: 0.95rem;">Talk anonymously with college students across the Mymensingh division.</p>
+            <div class="rules">
+                <strong>Chat Rules:</strong>
+                <ul>
+                    <li>Phone numbers are strictly blocked.</li>
+                    <li>Links, URLs, and social handles are blocked.</li>
+                    <li>Abusive behavior leads to reports and blocks.</li>
+                    <li>Keep conversations respectful.</li>
+                </ul>
+            </div>
+            <button class="btn btn-primary" onclick="showScreen('register-screen')">Start Chat</button>
+        </div>
+    </div>
+
+    <!-- 2. Registration Screen -->
+    <div id="register-screen" class="screen">
+        <h3 style="margin-bottom: 15px; color: #0056b3;">Enter Your Details</h3>
+        <div class="form-group">
+            <label>Nickname</label>
+            <input type="text" id="nickname" placeholder="e.g., QuietOwl" maxlength="20">
+        </div>
+        <div class="form-group">
+            <label>Gender</label>
+            <select id="gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>College</label>
+            <select id="college">
+                <option value="Ananda Mohan College">Ananda Mohan College</option>
+                <option value="Muminunnisa Govt. Women's College">Muminunnisa Govt. Women's College</option>
+                <option value="Shaheed Syed Nazrul Islam College">Shaheed Syed Nazrul Islam College</option>
+                <option value="Notre Dame College Mymensingh">Notre Dame College Mymensingh</option>
+                <option value="Agricultural University College">Agricultural University College</option>
+                <option value="Mymensingh Government College">Mymensingh Government College</option>
+                <option value="Other Mymensingh Division College">Other Mymensingh Division College</option>
+            </select>
+        </div>
+        <button class="btn btn-primary" onclick="startMatching()">Find a Stranger</button>
+        <button class="btn" style="margin-top: 10px; background: #e4e6eb; color: #333;" onclick="showScreen('welcome-screen')">Back</button>
+    </div>
+
+    <!-- 3. Chat Screen -->
+    <div id="chat-screen" class="screen">
+        <div class="chat-top-bar">
+            <div class="partner-info" id="partner-status">Searching...</div>
+            <div class="chat-actions">
+                <button class="btn btn-success" onclick="nextStranger()">Next</button>
+                <button class="btn btn-warning" onclick="reportStranger()">Report</button>
+                <button class="btn btn-danger" onclick="blockStranger()">Block</button>
+            </div>
+        </div>
+        <div id="error-toast" class="error-toast">Links and phone numbers are not allowed for safety.</div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="msg system">Looking for a stranger from Mymensingh colleges... Please wait.</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="message-input" placeholder="Type a message..." disabled onkeypress="handleKeyPress(event)">
+            <button id="send-btn" onclick="sendMessage()" disabled>Send</button>
+        </div>
+    </div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        databaseURL: "https://mymensingh-strangers-chat-default-rtdb.asia-southeast1.firebasedatabase.app"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const myId = 'user_' + Math.random().toString(36).substr(2, 9);
+    let myInfo = {};
+    let currentRoomId = null;
+    let partnerId = null;
+    let blockedUsers = JSON.parse(localStorage.getItem('blockedUsers') || '[]');
+    let roomRef = null;
+    let matchListener = null;
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function startMatching() {
+        const nick = document.getElementById('nickname').value.trim();
+        if (!nick) {
+            alert("Please enter a nickname.");
+            return;
+        }
+        myInfo = {
+            id: myId,
+            nickname: nick,
+            gender: document.getElementById('gender').value,
+            college: document.getElementById('college').value
+        };
+
+        showScreen('chat-screen');
+        findPartner();
+    }
+
+    function addSystemMessage(text) {
+        const chatBox = document.getElementById('chat-messages');
+        const div = document.createElement('div');
+        div.className = 'msg system';
+        div.innerText = text;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function clearChatUI() {
+        document.getElementById('chat-messages').innerHTML = '';
+        document.getElementById('message-input').disabled = true;
+        document.getElementById('send-btn').disabled = true;
+        document.getElementById('partner-status').innerText = 'Searching...';
+    }
+
+    function findPartner() {
+        cleanupCurrentRoom();
+        clearChatUI();
+        addSystemMessage('Searching for a stranger... Please wait.');
+
+        const queueRef = db.ref('queue');
+        queueRef.once('value', snapshot => {
+            let matchedUser = null;
+            snapshot.forEach(child => {
+                const data = child.val();
+                if (data.id !== myId && !blockedUsers.includes(data.id)) {
+                    matchedUser = data;
+                    return true;
+                }
+            });
+
+            if (matchedUser) {
+                queueRef.child(matchedUser.id).remove();
+                const newRoomId = 'room_' + Math.random().toString(36).substr(2, 9);
+                const roomData = {
+                    users: {
+                        [myId]: myInfo,
+                        [matchedUser.id]: matchedUser
+                    },
+                    createdAt: firebase.database.ServerValue.TIMESTAMP
+                };
+                db.ref('rooms/' + newRoomId).set(roomData).then(() => {
+                    db.ref('userMatches/' + matchedUser.id).set(newRoomId);
+                    joinRoom(newRoomId, matchedUser);
+                });
+            } else {
+                queueRef.child(myId).set(myInfo);
+                queueRef.child(myId).onDisconnect().remove();
+
+                matchListener = db.ref('userMatches/' + myId);
+                matchListener.on('value', snap => {
+                    const roomId = snap.val();
+                    if (roomId) {
+                        matchListener.off();
+                        matchListener = null;
+                        db.ref('userMatches/' + myId).remove();
+                        db.ref('rooms/' + roomId + '/users').once('value', usersSnap => {
+                            const users = usersSnap.val();
+                            for (let uid in users) {
+                                if (uid !== myId) {
+                                    joinRoom(roomId, users[uid]);
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+        });
+    }
+
+    function joinRoom(roomId, partner) {
+        currentRoomId = roomId;
+        partnerId = partner.id;
+        roomRef = db.ref('rooms/' + roomId);
+
+        document.getElementById('partner-status').innerText = `${partner.nickname} (${partner.gender})`;
+        document.getElementById('message-input').disabled = false;
+        document.getElementById('send-btn').disabled = false;
+
+        document.getElementById('chat-messages').innerHTML = '';
+        addSystemMessage(`Connected with "${partner.nickname}" from ${partner.college}. Say hi!`);
+
+        roomRef.child('messages').on('child_added', snap => {
+            displayMessage(snap.val());
+        });
+
+        roomRef.child('status').on('value', snap => {
+            if (snap.val() === 'closed') {
+                addSystemMessage('Stranger left the chat. Click "Next" to find someone new.');
+                document.getElementById('message-input').disabled = true;
+                document.getElementById('send-btn').disabled = true;
+            }
+        });
+
+        roomRef.child('status').onDisconnect().set('closed');
+    }
+
+    function containsProhibitedContent(text) {
+        const urlPattern = /(https?:\/\/|www\.|fb\.com|facebook\.com|t\.me|wa\.me|\.com|\.net|\.org|\.bd|\.me|\.xyz|instagram|tiktok)/i;
+        const phonePattern = /([0-9০-৯][ \-\.]?){7,}/;
+        return urlPattern.test(text) || phonePattern.test(text);
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('message-input');
+        const text = input.value.trim();
+        if (!text || !currentRoomId) return;
+
+        if (containsProhibitedContent(text)) {
+            const toast = document.getElementById('error-toast');
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+            input.value = '';
+            return;
+        }
+
+        roomRef.child('messages').push({
+            sender: myId,
+            text: text,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+        input.value = '';
+    }
+
+    function handleKeyPress(e) {
+        if (e.key === 'Enter') sendMessage();
+    }
+
+    function displayMessage(msg) {
+        const chatBox = document.getElementById('chat-messages');
+        const div = document.createElement('div');
+        div.className = 'msg ' + (msg.sender === myId ? 'me' : 'stranger');
+        div.innerText = msg.text;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function cleanupCurrentRoom() {
+        db.ref('queue/' + myId).remove();
+        if (matchListener) {
+            matchListener.off();
+            matchListener = null;
+        }
+        if (roomRef) {
+            roomRef.child('status').set('closed');
+            roomRef.off();
+            roomRef = null;
+        }
+        currentRoomId = null;
+        partnerId = null;
+    }
+
+    function nextStranger() {
+        findPartner();
+    }
+
+    function blockStranger() {
+        if (partnerId) {
+            blockedUsers.push(partnerId);
+            localStorage.setItem('blockedUsers', JSON.stringify(blockedUsers));
+            alert('User blocked. You will not be matched with them again.');
+        }
+        findPartner();
+    }
+
+    function reportStranger() {
+        if (partnerId && currentRoomId) {
+            db.ref('reports').push({
+                reportedBy: myId,
+                reportedUser: partnerId,
+                roomId: currentRoomId,
+                time: firebase.database.ServerValue.TIMESTAMP
+            }).then(() => {
+                alert('Report submitted. Thank you for helping keep the chat safe.');
+                findPartner();
+            });
+        }
+    }
+</script>
+</body>
+</html>
